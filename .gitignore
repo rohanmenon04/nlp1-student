@@ -3,3 +3,7 @@
 __pycache__/
 part2/embeddings/
 part2/pool_results.pkl
+part3/data/
+part3/lora-models/
+part3/logs/*.out
+part3/predictions/test/

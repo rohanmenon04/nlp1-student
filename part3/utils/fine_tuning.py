@@ -10,6 +10,8 @@ from transformers import AutoTokenizer,AutoModelForCausalLM, DataCollatorForLang
 from peft import LoraConfig, get_peft_model
 from trl import SFTConfig, SFTTrainer
 
+from prompts import INSTRUCTION, LETTERS, format_input
+
 class FineTuning:
     def __init__(self, device: str, model_name: str, use_bf16: bool):
         self.device = device
@@ -22,7 +24,7 @@ class FineTuning:
         # Load the tokenizer and model
         kwargs = {}
         if self.use_bf16 and torch.cuda.is_available():
-            kwargs["torch_dtype"] = torch.bfloat16
+            kwargs["dtype"] = torch.bfloat16
         
         if self.model_name == "llama-3b-instruct":
             mid = "meta-llama/Llama-3.2-3B-Instruct"
@@ -78,18 +80,10 @@ class FineTuning:
         self.model.print_trainable_parameters()
 
     def _create_text_from_example(self, example):
-        instruction = """You are a bot that predicts the category of a news article. 
-        The options are: (A) World, (B) Sports, (C) Business, (D) Science/Technology. 
-        Just respond with the letter of the category (A/B/C/D).\n\n"""
-
-        #{0: "World", 1: "Sports", 2: "Business", 3: "Science/Technology"}
-        map_label_to_topic = {0: "A", 1: "B", 2: "C", 3: "D"}
-        topic = map_label_to_topic[example[1]]
-
-        instance = f"Input: {example[0]}\nAnswer:"
-        datapoint = [{"role": "system", "content": f"{instruction}"},
-                    {"role": "user", "content": instance},
-                    {"role": "assistant", "content": topic}]
+        text, label = example
+        datapoint = [{"role": "system", "content": INSTRUCTION},
+                    {"role": "user", "content": format_input(text)},
+                    {"role": "assistant", "content": LETTERS[label]}]
         
         return datapoint
     
@@ -167,18 +161,18 @@ if __name__ == "__main__":
     args.add_argument("--fold", type=int, default=None)
     args.add_argument("--device", type=str, default="cuda")
     args.add_argument("--model_name", type=str, default="qwen-0.5b-instruct")
-    args.add_argument("--input_path", type=str, default="/home/eilia/nlp1/part3/data/cross_validation_sets.pkl")
+    args.add_argument("--input_path", type=str, default="part3/data/cross_validation_sets.pkl")
     args.add_argument("--use_bf16", action=argparse.BooleanOptionalAction, default=True)
-    args.add_argument("--output_dir", type=str, default="/home/eilia/nlp1/part3/lora-models")
+    args.add_argument("--output_dir", type=str, default="part3/lora-models")
     args.add_argument("--seed", type=int, default=0)
     args.add_argument("--num_train_epochs", type=int, default=1)
     args.add_argument("--per_device_train_batch_size", type=int, default=64)
     args.add_argument("--per_device_eval_batch_size", type=int, default=64)
     args.add_argument("--learning_rate", type=float, default=2e-4)
-    args.add_argument("--logging_steps", type=int, default=1000)
+    args.add_argument("--logging_steps", type=int, default=50)
     args.add_argument("--save_strategy", type=str, default="epoch")
     args.add_argument("--report_to", type=str, default="none")
-    args.add_argument("--eval_steps", type=int, default=1000)
+    args.add_argument("--eval_steps", type=int, default=200)
     args.add_argument("--eval_strategy", type=str, default="steps")
     args.add_argument("--save_steps", type=int, default=1000)
     args.add_argument("--r", type=int, default=8)
