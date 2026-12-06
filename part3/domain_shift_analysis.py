@@ -6,7 +6,8 @@ For each system: macro-F1 in domain (fold 0 validation, 9523 tweets) vs out of d
 with a bootstrap 95% CI, the predicted vs true label distribution, per-class recall, and the confusion matrix.
 
 It also tries one cheap fix that needs no labels: target-domain calibration, i.e. divide each prediction
-by the model's average prediction on the (unlabelled) target sentences, which removes a label-prior shift.
+by the model's average prediction on 100 unlabelled target sentences (evaluated on the remaining ones),
+which removes a shift in how often the model predicts each label.
 
 Run from the repo root (after make_robustness_sets.py and scoring the set with prompt_sweep.py --tag,
 baseline_robustness.py and robustness-lora.sh):
@@ -22,6 +23,7 @@ from sklearn.metrics import confusion_matrix, f1_score, recall_score
 SET = "ood-finance"
 OUT = "part3/results/domain_shift.csv"
 SHORT = ["neg", "neu", "pos"]
+N_UNLABELLED = 100  # unlabelled target sentences used to estimate the model's average prediction
 PROMPT = "qwen-0.5b-instruct_words_neg-neu-pos_k0_seed0_0.npz"
 LORA = "part3/lora-models/{run}/{model}-fold-0/eval.json"
 
@@ -56,9 +58,13 @@ for name, (ind_path, ood_path) in SYSTEMS.items():
     d = np.load(ood_path)
     y, probs = d["labels"], np.exp(d["logprobs"])
     pred = probs.argmax(1)
-    # target-domain calibration: divide out the average prediction on the target sentences (no labels used)
-    cal = probs / probs.mean(0)
-    pred_cal = cal.argmax(1)
+    # target-domain calibration: divide out the model's average prediction on N_UNLABELLED target sentences
+    # (labels unused), evaluated on the other sentences; averaged over 20 random splits
+    cal_f1s = []
+    for _ in range(20):
+        perm = rng.permutation(len(y))
+        prior_idx, test_idx = perm[:N_UNLABELLED], perm[N_UNLABELLED:]
+        cal_f1s.append(f1(y[test_idx], (probs[test_idx] / probs[prior_idx].mean(0)).argmax(1)))
 
     boot = rng.integers(0, len(y), size=(2000, len(y)))
     f1s = np.array([f1(y[i], pred[i]) for i in boot])
@@ -66,7 +72,7 @@ for name, (ind_path, ood_path) in SYSTEMS.items():
     row = {"system": name, "F1 in domain (tweets)": ind, "F1 out of domain (finance)": f1(y, pred),
            "F1 change": f1(y, pred) - ind,
            "OOD F1 95% CI low": np.percentile(f1s, 2.5), "OOD F1 95% CI high": np.percentile(f1s, 97.5),
-           "OOD F1 target-calibrated": f1(y, pred_cal),
+           "OOD F1 target-calibrated": np.mean(cal_f1s), "OOD F1 target-calibrated sd": np.std(cal_f1s),
            **{f"recall {s}": r for s, r in zip(SHORT, recall_score(y, pred, labels=[0, 1, 2], average=None))},
            **{f"pred {s}": v for s, v in zip(SHORT, np.bincount(pred, minlength=3) / len(pred))}}
     rows.append(row)
@@ -74,7 +80,8 @@ for name, (ind_path, ood_path) in SYSTEMS.items():
     print(f"=== {name} ===")
     print(f"macro-F1  tweets {ind:.3f}  ->  finance {row['F1 out of domain (finance)']:.3f}  "
           f"(change {row['F1 change']:+.3f}; finance 95% CI {row['OOD F1 95% CI low']:.3f}-{row['OOD F1 95% CI high']:.3f})")
-    print(f"target-domain calibrated: {row['OOD F1 target-calibrated']:.3f}")
+    print(f"target-domain calibrated ({N_UNLABELLED} unlabelled sentences): "
+          f"{row['OOD F1 target-calibrated']:.3f} ± {row['OOD F1 target-calibrated sd']:.3f}")
     print("recall " + "  ".join(f"{s} {row[f'recall {s}']:.2f}" for s in SHORT)
           + "   predicted " + "/".join(f"{row[f'pred {s}']:.2f}" for s in SHORT)
           + "   true " + "/".join(f"{v:.2f}" for v in np.bincount(y, minlength=3) / len(y)))

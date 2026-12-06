@@ -9,6 +9,10 @@ Sets written to part3/data/robustness/:
     paraphrase-dipper.pkl     their DIPPER paraphrases, in the same order (row i of one matches row i of the other)
     ood-finance.pkl           domain shift: Financial PhraseBank (Malo et al., 2014), the 2264 sentences from
                               financial news on which all annotators agreed. Already labelled negative/neutral/positive.
+    negation-original.pkl     stress test: 100 fold 0 validation tweets per class (20 words or fewer, no negation yet)
+    negation-negated.pkl      the same tweets with one negation inserted by part3/negation.py, in the same order.
+                              Labels are the ORIGINAL gold labels: the negated tweets have no gold label of their own,
+                              the test only checks the direction in which predictions move (negation_analysis.py).
 
 Run from the repo root (after prepare_data.py and paraphrase.sh). Needs internet the first time, for the
 Financial PhraseBank download (cached afterwards), so on Snellius run it once on the login node:
@@ -17,9 +21,12 @@ Financial PhraseBank download (cached afterwards), so on Snellius run it once on
 import json
 import os
 import pickle
+import random
 import zipfile
 
 from huggingface_hub import hf_hub_download
+
+from part3.negation import negate
 
 CV = "part3/data/cross_validation_sets.pkl"
 PARAPHRASES = "part3/data/paraphrases/DipperParaphraser/0/paraphrases.json"
@@ -59,3 +66,12 @@ if __name__ == "__main__":
 
     # (a) domain shift
     save("ood-finance", financial_phrasebank(), fold0["training"])
+
+    # (c) negation: short tweets, so the single negation is more likely to hit the clause carrying the sentiment
+    rng, pairs = random.Random(42), []
+    for label in range(3):
+        candidates = [(t, negate(t), l) for t, l in fold0["validation"]
+                      if l == label and len(t.split()) <= 20 and negate(t)]
+        pairs += rng.sample(candidates, 100)
+    save("negation-original", [(t, l) for t, _, l in pairs], fold0["training"])
+    save("negation-negated", [(n, l) for _, n, l in pairs], fold0["training"])
