@@ -33,6 +33,7 @@ PROMPT_NPZ = "qwen-0.5b-instruct_words_neg-neu-pos_k0_seed0_0.npz"
 PARAPHRASES = "part3/data/paraphrases/DipperParaphraser/0/paraphrases.json"
 QUALITY = "part3/results/paraphrase_quality_check.csv"
 OUT = "part3/results/paraphrase_robustness.csv"
+PAIRS_OUT = "part3/results/paraphrase_consistency_pairs.csv"
 SHORT = ["neg", "neu", "pos"]
 
 p = argparse.ArgumentParser()
@@ -68,7 +69,7 @@ checked = {int(r["row"]): r["same_sentiment"].strip().lower() == "yes"
 if checked:
     print(f"hand check: {sum(checked.values())}/{len(checked)} paraphrases keep the sentiment\n")
 
-results = []
+results, unchanged = [], {}
 rng = np.random.default_rng(0)
 for name, orig_path, para_path in systems:
     lo, lp = np.load(orig_path), np.load(para_path)
@@ -79,6 +80,7 @@ for name, orig_path, para_path in systems:
     idx = rng.integers(0, len(y), size=(args.n_boot, len(y)))
     diffs = np.array([f1(y[i], pp[i]) - f1(y[i], po[i]) for i in idx])
     same = po == pp
+    unchanged[name] = same
     row = {
         "system": name, "n": len(y),
         "F1 original": f1(y, po), "F1 paraphrase": f1(y, pp), "F1 change": f1(y, pp) - f1(y, po),
@@ -108,6 +110,21 @@ for name, orig_path, para_path in systems:
     for c, s in enumerate(SHORT):
         print(f"  {s:>5} " + "".join(f"{v:>6}" for v in flips[c]))
     print()
+
+# ---- is one system more consistent than another? paired bootstrap over the same tweets
+pairs = []
+boot = rng.integers(0, len(y), size=(args.n_boot, len(y)))
+for (a, sa), (b, sb) in [(x, z) for i, x in enumerate(unchanged.items()) for z in list(unchanged.items())[i + 1:]]:
+    d = (sb[boot].astype(float) - sa[boot]).mean(1)
+    pairs.append({"A": a, "B": b, "consistency B - A": sb.mean() - sa.mean(),
+                  "95% CI low": np.percentile(d, 2.5), "95% CI high": np.percentile(d, 97.5), "P(B more consistent)": (d > 0).mean()})
+    print(f"{b} vs {a}: consistency {sb.mean() - sa.mean():+.1%} "
+          f"(95% CI {np.percentile(d, 2.5):+.1%} to {np.percentile(d, 97.5):+.1%}), P(B more consistent) {(d > 0).mean():.3f}")
+if pairs:
+    with open(PAIRS_OUT, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(pairs[0]))
+        w.writeheader()
+        w.writerows({k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in pairs)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", newline="") as f:

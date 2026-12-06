@@ -7,17 +7,35 @@ Q4: build the robustness test sets in the same layout as the folds, so every cla
 Sets written to part3/data/robustness/:
     paraphrase-original.pkl   the 300 fold 0 validation tweets that were paraphrased, in paraphrases.json order
     paraphrase-dipper.pkl     their DIPPER paraphrases, in the same order (row i of one matches row i of the other)
+    ood-finance.pkl           domain shift: Financial PhraseBank (Malo et al., 2014), the 2264 sentences from
+                              financial news on which all annotators agreed. Already labelled negative/neutral/positive.
 
-Run from the repo root (after prepare_data.py and paraphrase.sh):
+Run from the repo root (after prepare_data.py and paraphrase.sh). Needs internet the first time, for the
+Financial PhraseBank download (cached afterwards), so on Snellius run it once on the login node:
     python -m part3.make_robustness_sets
 """
 import json
 import os
 import pickle
+import zipfile
+
+from huggingface_hub import hf_hub_download
 
 CV = "part3/data/cross_validation_sets.pkl"
 PARAPHRASES = "part3/data/paraphrases/DipperParaphraser/0/paraphrases.json"
 OUT = "part3/data/robustness"
+LABELS = {"negative": 0, "neutral": 1, "positive": 2}  # same ids as tweet_eval
+
+
+def financial_phrasebank(subset="AllAgree"):
+    # the original release zip; the hub's loading script no longer works with current `datasets`
+    path = hf_hub_download("takala/financial_phrasebank", "data/FinancialPhraseBank-v1.0.zip", repo_type="dataset")
+    lines = zipfile.ZipFile(path).read(f"FinancialPhraseBank-v1.0/Sentences_{subset}.txt").decode("latin-1")
+    items = []
+    for line in lines.strip().splitlines():
+        text, label = line.rsplit("@", 1)  # each line is "sentence@label"
+        items.append((text.strip(), LABELS[label.strip()]))
+    return items
 
 
 def save(name, items, training):
@@ -38,3 +56,6 @@ if __name__ == "__main__":
 
     save("paraphrase-original", [(x["sentence"], x["label"]) for x in para], fold0["training"])
     save("paraphrase-dipper", [(" ".join(x["paraphrased_sentence"].split()), x["label"]) for x in para], fold0["training"])
+
+    # (a) domain shift
+    save("ood-finance", financial_phrasebank(), fold0["training"])

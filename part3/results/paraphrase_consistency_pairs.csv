@@ -1,0 +1,7 @@
+A,B,consistency B - A,95% CI low,95% CI high,P(B more consistent)
+P1 BoW + logistic,P3 0-shot words,0.0267,-0.0433,0.1033,0.764
+P1 BoW + logistic,P3 LoRA 0.5B r8 (answer-only),0.0833,0.0167,0.15,0.993
+P1 BoW + logistic,P3 LoRA 1.5B r8 (answer-only),0.1,0.0399,0.1633,0.999
+P3 0-shot words,P3 LoRA 0.5B r8 (answer-only),0.0567,-0.01,0.1234,0.95
+P3 0-shot words,P3 LoRA 1.5B r8 (answer-only),0.0733,0.0033,0.1367,0.9765
+P3 LoRA 0.5B r8 (answer-only),P3 LoRA 1.5B r8 (answer-only),0.0167,-0.0367,0.0667,0.708

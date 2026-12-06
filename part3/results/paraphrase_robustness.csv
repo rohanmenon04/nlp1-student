@@ -1,3 +1,5 @@
 system,n,F1 original,F1 paraphrase,F1 change,F1 change 95% CI low,F1 change 95% CI high,acc original,acc paraphrase,consistency,consistency when original correct,consistency gold neg,consistency gold neu,consistency gold pos,mean prob shift,"consistency (hand-checked, sentiment kept)"
 P1 BoW + logistic,300,0.555,0.5495,-0.0056,-0.069,0.0555,0.5633,0.5633,0.6933,0.7574,0.67,0.72,0.69,0.19533318,0.7333
 P3 0-shot words,300,0.6078,0.577,-0.0308,-0.0876,0.0267,0.6067,0.5733,0.72,0.7692,0.71,0.74,0.71,0.20274782,0.7333
+P3 LoRA 0.5B r8 (answer-only),300,0.7201,0.6909,-0.0292,-0.0816,0.0206,0.7167,0.6867,0.7767,0.8372,0.74,0.78,0.81,0.14288147,0.7778
+P3 LoRA 1.5B r8 (answer-only),300,0.7138,0.6978,-0.016,-0.0616,0.0281,0.71,0.6933,0.7933,0.8638,0.81,0.81,0.76,0.13776278,0.8222
