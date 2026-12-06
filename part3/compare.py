@@ -76,6 +76,7 @@ def prompt_systems():
         "P3 0-shot letters, batch cal.": from_logprobs(f"{pr}/qwen-0.5b-instruct_0-shot_scored_{{k}}.npz", "batch_prior"),
         "P3 0-shot words": from_logprobs(f"{pr}/prompt_sweep/qwen-0.5b-instruct_words_neg-neu-pos_k0_seed0_{{k}}.npz", False),
         "P3 0-shot words, calibrated": from_logprobs(f"{pr}/prompt_sweep/qwen-0.5b-instruct_words_neg-neu-pos_k0_seed0_{{k}}.npz", "prior"),
+        "P3 4-shot words": from_logprobs(f"{pr}/prompt_sweep/qwen-0.5b-instruct_words_neg-neu-pos_k4_seed0_{{k}}.npz", False),
         "P3 few-shot letters": from_json(f"{pr}/qwen-0.5b-instruct_few-shot_{{k}}.json"),
     }
 
@@ -171,7 +172,9 @@ if __name__ == "__main__":
         ("P3 0-shot letters", "P3 0-shot letters, batch cal."),
         ("P3 0-shot letters, batch cal.", "P3 0-shot words"),
         ("P3 0-shot letters", "P3 few-shot letters"),
+        ("P3 0-shot words", "P3 4-shot words"),
         ("P3 0-shot words", lora),
+        ("P1 BoW + logistic", "P3 4-shot words"),
         ("P3 LoRA 0.5B r8 (full loss)", lora),
         (lora, "P3 LoRA 0.5B r32 (answer-only)"),
         (lora, "P3 LoRA 1.5B r8 (answer-only)"),

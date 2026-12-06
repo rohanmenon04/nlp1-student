@@ -8,6 +8,7 @@ P3 0-shot letters,0.242,0.005
 "P3 0-shot letters, batch cal.",0.433,0.004
 P3 0-shot words,0.562,0.001
 "P3 0-shot words, calibrated",0.547,0.002
+P3 4-shot words,0.541,0.016
 P3 few-shot letters,0.215,0.064
 P3 LoRA 0.5B r8 (answer-only),0.716,0.005
 P3 LoRA 0.5B r8 (full loss),0.689,0.003
