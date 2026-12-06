@@ -14,6 +14,8 @@ Run from the repo root:
     python part3/utils/prompt_sweep.py --experiment instructions             # wordings, label orders, answer format
     python part3/utils/prompt_sweep.py --experiment demos                    # number, choice and order of examples
     python part3/utils/prompt_sweep.py --experiment final --variant base --k 0   # one config on all 5 folds
+    python part3/utils/prompt_sweep.py --experiment final --variant words --k 0 \
+        --cv_path part3/data/robustness/paraphrase-dipper.pkl --tag paraphrase-dipper   # Q4 test sets
 Every config adds a row to part3/results/prompt_sweep.csv.
 """
 import argparse
@@ -61,6 +63,8 @@ p.add_argument("--scores_dir", default="part3/predictions/prompt_sweep", help="f
 p.add_argument("--n_prior", type=int, default=1000, help="unlabelled training tweets used for batch calibration")
 p.add_argument("--batch_size", type=int, default=16)
 p.add_argument("--limit", type=int, default=None, help="only score the first N tweets (quick tests)")
+p.add_argument("--tag", default=None, help="final on another test set (with --cv_path): label for the CSV and the saved scores, "
+                                           "e.g. paraphrase-dipper")
 args = p.parse_args()
 
 device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
@@ -229,12 +233,14 @@ else:
     order = [SHORT.index(x) for x in args.label_order.split(",")]
     instruction, answers = make_instruction(args.variant, order)
     name = f"{args.model_name}_{args.variant}_{args.label_order.replace(',', '-')}_k{args.k}_seed{args.demo_seed}"
+    if args.tag:  # robustness sets get their own subfolder, so they never overwrite the fold scores
+        args.scores_dir = os.path.join(args.scores_dir, args.tag)
     os.makedirs(args.scores_dir, exist_ok=True)
     for fold, data in pickle.load(open(args.cv_path, "rb"))[0].items():
         pool = data["training"]
         demos = pick_demos(pool, args.k, args.demo_seed) if args.k else []
         prior_texts = [t for t, _ in random.Random(fold).sample(pool, args.n_prior)]
-        cfg = dict(experiment="final", split="validation", fold=fold, label_order=args.label_order,
+        cfg = dict(experiment="final", split=args.tag or "validation", fold=fold, label_order=args.label_order,
                    k=args.k, demo_seed=args.demo_seed if args.k else "-", demo_order=demo_order(demos))
         lp, prior, y = run(cfg, args.variant, with_demos(instruction, demos, answers), answers,
                            list(data["validation"])[:args.limit], prior_texts)

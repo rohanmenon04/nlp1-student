@@ -44,6 +44,8 @@ p.add_argument("--input_path", default="part3/data/cross_validation_sets.pkl")
 p.add_argument("--batch_size", type=int, default=64)
 p.add_argument("--limit", type=int, default=None, help="only the first N validation tweets (quick test)")
 p.add_argument("--overwrite", action="store_true", help="re-evaluate runs that already have results")
+p.add_argument("--tag", default=None, help="another test set (with --input_path), e.g. paraphrase-dipper: results go to "
+                                           "eval_<tag>.json / eval_probs_<tag>.npz, so the fold results are never overwritten")
 args = p.parse_args()
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -62,7 +64,8 @@ for run in runs:
         continue
     fold_dir = fold_dirs[0]
     meta = json.load(open(os.path.join(fold_dir, "meta_data.json")))
-    out_json = os.path.join(fold_dir, "eval.json")
+    suffix = f"_{args.tag}" if args.tag else ""
+    out_json = os.path.join(fold_dir, f"eval{suffix}.json")
 
     if os.path.exists(out_json) and not args.overwrite:
         result = json.load(open(out_json))
@@ -103,7 +106,7 @@ for run in runs:
             "pred_distribution": (np.bincount(pred, minlength=3) / len(pred)).round(3).tolist(),
             "confusion": confusion_matrix(y, pred, labels=[0, 1, 2]).tolist(),
         }
-        np.savez(os.path.join(fold_dir, "eval_probs.npz"), logprobs=logprobs, labels=y)
+        np.savez(os.path.join(fold_dir, f"eval_probs{suffix}.npz"), logprobs=logprobs, labels=y)
         if args.limit is None:  # don't cache quick tests
             json.dump(result, open(out_json, "w"), indent=2)
         del model, base

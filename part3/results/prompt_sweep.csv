@@ -95,3 +95,5 @@ final,qwen-0.5b-instruct,validation,1,words,"neg,neu,pos",4,0,neg-neu-pos-neu-po
 final,qwen-0.5b-instruct,validation,2,words,"neg,neu,pos",4,0,neg-neu-pos-neu-pos-neg-neu-pos-neu-neg-pos-neg,9523,0.5402,0.5322,0.5474,0.5287,0.203,0.575,0.222,0.277,0.421,0.302,0.212,0.484,0.304,91.2
 final,qwen-0.5b-instruct,validation,3,words,"neg,neu,pos",4,0,neg-neu-pos-neu-pos-neg-neu-pos-neu-neg-pos-neg,9523,0.5529,0.5375,0.5504,0.535,0.242,0.347,0.41,0.303,0.333,0.364,0.236,0.345,0.419,98.2
 final,qwen-0.5b-instruct,validation,4,words,"neg,neu,pos",4,0,neg-neu-pos-neu-pos-neg-neu-pos-neu-neg-pos-neg,9523,0.5164,0.5122,0.5421,0.5095,0.188,0.667,0.145,0.308,0.403,0.289,0.202,0.554,0.245,84.6
+final,qwen-0.5b-instruct,paraphrase-original,0,words,"neg,neu,pos",0,-,-,300,0.6078,0.5989,0.6067,0.6,0.313,0.483,0.203,0.39,0.353,0.257,0.301,0.437,0.262,33.1
+final,qwen-0.5b-instruct,paraphrase-dipper,0,words,"neg,neu,pos",0,-,-,300,0.577,0.5798,0.5733,0.5767,0.303,0.523,0.173,0.353,0.423,0.223,0.301,0.437,0.262,33.7
