@@ -23,7 +23,6 @@ OUTPUT_DIR="part3/lora-models"
 
 echo "Activating environment"
 source .venv/bin/activate
-export HF_HUB_OFFLINE=1  # compute nodes: use the cache filled on the login node
 
 echo "Starting fine-tuning: fold ${FOLD}, extra args: $*"
 python3 part3/utils/fine_tuning.py \

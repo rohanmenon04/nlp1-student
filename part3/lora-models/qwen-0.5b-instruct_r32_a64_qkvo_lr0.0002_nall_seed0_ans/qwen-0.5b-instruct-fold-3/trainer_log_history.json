@@ -1,0 +1,154 @@
+[
+  {
+    "loss": 0.27458633422851564,
+    "grad_norm": 0.9688900709152222,
+    "learning_rate": 0.0001835570469798658,
+    "entropy": 0.24979262828826904,
+    "mean_token_accuracy": 0.87625,
+    "num_tokens": 292993.0,
+    "epoch": 0.08389261744966443,
+    "step": 50
+  },
+  {
+    "loss": 0.2159885025024414,
+    "grad_norm": 0.8910877108573914,
+    "learning_rate": 0.0001667785234899329,
+    "entropy": 0.21321679651737213,
+    "mean_token_accuracy": 0.903125,
+    "num_tokens": 586172.0,
+    "epoch": 0.16778523489932887,
+    "step": 100
+  },
+  {
+    "loss": 0.21221452713012695,
+    "grad_norm": 0.8522245287895203,
+    "learning_rate": 0.00015000000000000001,
+    "entropy": 0.2047259247303009,
+    "mean_token_accuracy": 0.9062499988079071,
+    "num_tokens": 878874.0,
+    "epoch": 0.2516778523489933,
+    "step": 150
+  },
+  {
+    "loss": 0.20659915924072267,
+    "grad_norm": 0.527015209197998,
+    "learning_rate": 0.0001332214765100671,
+    "entropy": 0.21088144898414612,
+    "mean_token_accuracy": 0.9079166662693023,
+    "num_tokens": 1171863.0,
+    "epoch": 0.33557046979865773,
+    "step": 200
+  },
+  {
+    "eval_loss": 0.20022806525230408,
+    "eval_runtime": 0.9567,
+    "eval_samples_per_second": 1045.229,
+    "eval_steps_per_second": 16.724,
+    "eval_entropy": 0.2216880638152361,
+    "eval_mean_token_accuracy": 0.9130859300494194,
+    "eval_num_tokens": 1171863.0,
+    "epoch": 0.33557046979865773,
+    "step": 200
+  },
+  {
+    "loss": 0.2027132034301758,
+    "grad_norm": 0.4907362163066864,
+    "learning_rate": 0.00011644295302013424,
+    "entropy": 0.20259910970926284,
+    "mean_token_accuracy": 0.9085416638851166,
+    "num_tokens": 1464669.0,
+    "epoch": 0.41946308724832215,
+    "step": 250
+  },
+  {
+    "loss": 0.2001642417907715,
+    "grad_norm": 0.771794855594635,
+    "learning_rate": 9.966442953020134e-05,
+    "entropy": 0.20135248094797134,
+    "mean_token_accuracy": 0.9123958337306977,
+    "num_tokens": 1757580.0,
+    "epoch": 0.5033557046979866,
+    "step": 300
+  },
+  {
+    "loss": 0.2031906509399414,
+    "grad_norm": 0.4622414708137512,
+    "learning_rate": 8.288590604026846e-05,
+    "entropy": 0.20194749385118485,
+    "mean_token_accuracy": 0.9109375035762787,
+    "num_tokens": 2049324.0,
+    "epoch": 0.587248322147651,
+    "step": 350
+  },
+  {
+    "loss": 0.20340200424194335,
+    "grad_norm": 0.6337009072303772,
+    "learning_rate": 6.610738255033558e-05,
+    "entropy": 0.20276122003793717,
+    "mean_token_accuracy": 0.9091666674613953,
+    "num_tokens": 2341608.0,
+    "epoch": 0.6711409395973155,
+    "step": 400
+  },
+  {
+    "eval_loss": 0.19041168689727783,
+    "eval_runtime": 0.9467,
+    "eval_samples_per_second": 1056.275,
+    "eval_steps_per_second": 16.9,
+    "eval_entropy": 0.19222574308514595,
+    "eval_mean_token_accuracy": 0.9135416746139526,
+    "eval_num_tokens": 2341608.0,
+    "epoch": 0.6711409395973155,
+    "step": 400
+  },
+  {
+    "loss": 0.19802898406982422,
+    "grad_norm": 0.6539154648780823,
+    "learning_rate": 4.932885906040269e-05,
+    "entropy": 0.19764167845249175,
+    "mean_token_accuracy": 0.9129166638851166,
+    "num_tokens": 2634472.0,
+    "epoch": 0.7550335570469798,
+    "step": 450
+  },
+  {
+    "loss": 0.20407352447509766,
+    "grad_norm": 0.5290614366531372,
+    "learning_rate": 3.25503355704698e-05,
+    "entropy": 0.2051221713423729,
+    "mean_token_accuracy": 0.908125,
+    "num_tokens": 2927646.0,
+    "epoch": 0.8389261744966443,
+    "step": 500
+  },
+  {
+    "loss": 0.1899903869628906,
+    "grad_norm": 0.6353559494018555,
+    "learning_rate": 1.5771812080536912e-05,
+    "entropy": 0.19333651214838027,
+    "mean_token_accuracy": 0.9154166722297669,
+    "num_tokens": 3220386.0,
+    "epoch": 0.9228187919463087,
+    "step": 550
+  },
+  {
+    "eval_loss": 0.18953977525234222,
+    "eval_runtime": 0.9474,
+    "eval_samples_per_second": 1055.525,
+    "eval_steps_per_second": 16.888,
+    "eval_entropy": 0.19805006403476,
+    "eval_mean_token_accuracy": 0.9183593727648258,
+    "eval_num_tokens": 3485008.0,
+    "epoch": 1.0,
+    "step": 596
+  },
+  {
+    "train_runtime": 151.113,
+    "train_samples_per_second": 252.076,
+    "train_steps_per_second": 3.944,
+    "total_flos": 9115591694128128.0,
+    "train_loss": 0.20929126611491977,
+    "epoch": 1.0,
+    "step": 596
+  }
+]
