@@ -5,6 +5,7 @@ import argparse
 import os
 import json
 import random
+from collections import Counter
 from transformers import AutoTokenizer, AutoModelForCausalLM, set_seed
 from peft import PeftModel
 from tqdm import tqdm
@@ -150,6 +151,7 @@ class Generation:
                 do_sample=True,
                 temperature=temperature,
                 top_p=top_p,
+                top_k=0,  # Qwen's default generation config would otherwise also apply top_k=20
                 num_return_sequences=num_return_sequences,
                 **self._gen_kw(),
             )
@@ -182,6 +184,9 @@ if __name__ == "__main__":
     args.add_argument("--num_examples_per_class", type=int, default=1)
     args.add_argument("--batch_size", type=int, default=16)
     args.add_argument("--limit", type=int, default=None, help="only classify the first N tweets (for quick tests)")
+    args.add_argument("--temperature", type=float, default=None, help="sample instead of greedy decoding")
+    args.add_argument("--top_p", type=float, default=1.0)
+    args.add_argument("--n_samples", type=int, default=1, help="samples per tweet when sampling; the prediction is their majority vote")
     args = args.parse_args()
 
     random.seed(args.seed)
@@ -214,24 +219,34 @@ if __name__ == "__main__":
         data = list(data)[:args.limit]
         n = len(data)
 
-        # Pass 1: batched greedy decoding
-        for start in tqdm(range(0, n, batch_size), desc=f"fold {fold} greedy"):
+        # Pass 1: batched greedy decoding, or sampling with --temperature
+        for start in tqdm(range(0, n, batch_size), desc=f"fold {fold} pass 1"):
             batch = data[start : start + batch_size]
             sentences = [s for s, _ in batch]
             labels = [l for _, l in batch]
 
-            _, generated_strings = gen.generate_greedy_batch(sentences, instruction)
+            if args.temperature is None:
+                _, generated_strings = gen.generate_greedy_batch(sentences, instruction)
+                replies = [[s] for s in generated_strings]
+            else:
+                _, out = gen.generate_samples_batch(
+                    sentences, instruction, num_return_sequences=args.n_samples,
+                    seed=seed + start, temperature=args.temperature, top_p=args.top_p,
+                )
+                replies = out if args.n_samples > 1 else [[s] for s in out]
 
-            for offset, (sentence, label, generated_string) in enumerate(
-                zip(sentences, labels, generated_strings)
-            ):
+            for offset, (sentence, label, samples) in enumerate(zip(sentences, labels, replies)):
                 idx = start + offset
+                votes = [v for v in map(parse_answer, samples) if v != -1]
                 save_data_dict[fold][idx] = {
                     "sentence": sentence,
-                    "generated_string": generated_string,
-                    "predicted_label": parse_answer(generated_string),
+                    "generated_string": samples[0],
+                    # majority vote over the samples (just the one reply for greedy)
+                    "predicted_label": Counter(votes).most_common(1)[0][0] if votes else -1,
                     "label": label,
                 }
+                if len(samples) > 1:
+                    save_data_dict[fold][idx]["samples"] = samples
 
         # Pass 2: batched sampling retries for invalid predictions
         for try_count in range(3):
