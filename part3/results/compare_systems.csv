@@ -1,0 +1,15 @@
+,mean F1,fold sd
+P1 BoW + logistic,0.614,0.006
+P2 pool 50-d (trainable),0.63,0.008
+P2 pool 100-d (trainable),0.641,0.011
+P2 LSTM (trainable),0.656,0.008
+P3 0-shot letters,0.242,0.005
+"P3 0-shot letters, content-free cal.",0.281,0.005
+"P3 0-shot letters, batch cal.",0.433,0.004
+P3 0-shot words,0.562,0.001
+"P3 0-shot words, calibrated",0.547,0.002
+P3 few-shot letters,0.215,0.064
+P3 LoRA 0.5B r8 (answer-only),0.716,0.005
+P3 LoRA 0.5B r8 (full loss),0.689,0.003
+P3 LoRA 0.5B r32 (answer-only),0.724,0.006
+P3 LoRA 1.5B r8 (answer-only),0.731,0.005

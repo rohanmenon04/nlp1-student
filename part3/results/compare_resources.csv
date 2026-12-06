@@ -1,0 +1,5 @@
+system,folds,trainable params,trainable %,train min / fold,peak GPU GB,gpu
+P3 LoRA 0.5B r8 (answer-only),5,1081344,0.218,2.5,1.93,NVIDIA A100-SXM4-40GB
+P3 LoRA 0.5B r8 (full loss),5,1081344,0.218,2.8,1.93,NVIDIA A100-SXM4-40GB
+P3 LoRA 0.5B r32 (answer-only),5,4325376,0.868,2.6,1.97,NVIDIA A100-SXM4-40GB
+P3 LoRA 1.5B r8 (answer-only),5,2179072,0.141,4.6,4.75,NVIDIA A100-SXM4-40GB
