@@ -1,0 +1,11 @@
+experiment,model,split,fold,variant,label_order,k,demo_seed,demo_order,n,raw_f1,cal_f1,raw_acc,cal_acc,raw_pred_neg,raw_pred_neu,raw_pred_pos,cal_pred_neg,cal_pred_neu,cal_pred_pos,prior_neg,prior_neu,prior_pos,seconds
+instructions,qwen-0.5b-instruct,dev,0,base,"neg,neu,pos",0,-,-,2000,0.2348,0.4119,0.459,0.4365,0.005,0.974,0.02,0.272,0.461,0.266,0.076,0.827,0.097,6.4
+instructions,qwen-0.5b-instruct,dev,0,base,"neg,pos,neu",0,-,-,2000,0.1932,0.3329,0.392,0.3545,0.004,0.002,0.994,0.268,0.24,0.492,0.076,0.043,0.881,5.8
+instructions,qwen-0.5b-instruct,dev,0,base,"neu,neg,pos",0,-,-,2000,0.1907,0.4219,0.2225,0.425,0.912,0.001,0.088,0.46,0.27,0.27,0.781,0.053,0.166,5.8
+instructions,qwen-0.5b-instruct,dev,0,base,"neu,pos,neg",0,-,-,2000,0.186,0.3024,0.3815,0.3565,0.014,0.002,0.983,0.238,0.263,0.499,0.07,0.051,0.879,5.8
+instructions,qwen-0.5b-instruct,dev,0,base,"pos,neg,neu",0,-,-,2000,0.1013,0.3561,0.162,0.3545,0.99,0.005,0.005,0.561,0.236,0.203,0.872,0.065,0.064,5.8
+instructions,qwen-0.5b-instruct,dev,0,base,"pos,neu,neg",0,-,-,2000,0.2303,0.3421,0.462,0.418,0.006,0.98,0.014,0.222,0.588,0.19,0.05,0.874,0.075,5.7
+instructions,qwen-0.5b-instruct,dev,0,define-neutral,"neg,neu,pos",0,-,-,2000,0.2104,0.403,0.454,0.4365,0.0,0.998,0.002,0.25,0.534,0.216,0.009,0.953,0.039,6.3
+instructions,qwen-0.5b-instruct,dev,0,minimal,"neg,neu,pos",0,-,-,2000,0.27,0.3615,0.3075,0.3485,0.545,0.417,0.038,0.303,0.372,0.326,0.446,0.37,0.183,5.7
+instructions,qwen-0.5b-instruct,dev,0,user-turn,"neg,neu,pos",0,-,-,2000,0.2084,0.3729,0.452,0.4085,0.0,0.998,0.002,0.24,0.48,0.281,0.025,0.879,0.096,6.2
+instructions,qwen-0.5b-instruct,dev,0,words,-,0,-,-,2000,0.5535,0.5321,0.562,0.5335,0.256,0.512,0.232,0.326,0.364,0.31,0.29,0.439,0.271,5.7
